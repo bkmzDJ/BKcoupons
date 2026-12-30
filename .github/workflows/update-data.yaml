@@ -29,12 +29,25 @@ jobs:
         run: node fetch-data.js
 
       - name: Fetch Vkusno i Tochka
+        if: always()
         run: node fetch-vkusno.js
 
+      - name: Upload debug files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-files
+          path: |
+            vkusno-debug.html
+            vkusno-debug.png
+          if-no-files-found: ignore
+          retention-days: 3
+
       - name: Commit and push changes
+        if: always()
         run: |
           git config --global user.name 'GitHub Action'
           git config --global user.email 'action@github.com'
-          git add assets/data/data.json assets/data/vkusno.json
+          git add assets/data
           git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update fastfood data"
           git push
